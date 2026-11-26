@@ -6,6 +6,7 @@ const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
 const fs = require('fs');
+const { syncAdminFromEnv } = require('./lib/syncAdminFromEnv');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -80,8 +81,23 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: process.env.NODE_ENV === 'production' ? 'Internal server error' : err.message });
 });
 
-app.listen(PORT, () => {
-  console.log(`\n🚀 Server running on http://localhost:${PORT}`);
-  console.log(`   Health: http://localhost:${PORT}/api/health`);
-  console.log(`   Mode: ${process.env.NODE_ENV || 'development'}\n`);
-});
+async function start() {
+  try {
+    const syncResult = await syncAdminFromEnv({
+      reloadFromEnvFile: process.env.NODE_ENV !== 'production',
+    });
+    if (syncResult.synced) {
+      console.log(`✅ Admin credentials synced from environment (${syncResult.action})`);
+    }
+  } catch (err) {
+    console.error('[Startup Warning] Failed to sync admin credentials from env:', err.message);
+  }
+
+  app.listen(PORT, () => {
+    console.log(`\n🚀 Server running on http://localhost:${PORT}`);
+    console.log(`   Health: http://localhost:${PORT}/api/health`);
+    console.log(`   Mode: ${process.env.NODE_ENV || 'development'}\n`);
+  });
+}
+
+start();

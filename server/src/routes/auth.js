@@ -2,6 +2,7 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { body, validationResult } = require('express-validator');
 const prisma = require('../lib/prisma');
+const { syncAdminFromEnv } = require('../lib/syncAdminFromEnv');
 const router = express.Router();
 
 // POST /api/auth/login
@@ -13,6 +14,7 @@ router.post('/login', [
   if (!errors.isEmpty()) return res.status(400).json({ error: 'Invalid credentials' });
 
   try {
+    await syncAdminFromEnv({ reloadFromEnvFile: process.env.NODE_ENV !== 'production' });
     const { email, password } = req.body;
     const admin = await prisma.adminUser.findUnique({ where: { email } });
     if (!admin) return res.status(401).json({ error: 'Invalid email or password' });
