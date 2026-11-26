@@ -1,0 +1,180 @@
+// This is your Prisma schema file
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Profile {
+  id              String    @id @default(uuid())
+  name            String
+  title           String
+  tagline         String
+  bio             String    @db.Text
+  detailedBio     String?   @db.Text
+  email           String
+  phone           String?
+  location        String?
+  availability    String?
+  githubUrl       String?
+  linkedinUrl     String?
+  instagramUrl    String?
+  leetcodeUrl     String?
+  profileImageUrl String?
+  updatedAt       DateTime  @updatedAt
+}
+
+model Project {
+  id           String   @id @default(uuid())
+  title        String
+  shortDesc    String
+  longDesc     String?  @db.Text
+  technologies String[]
+  category     String
+  githubUrl    String?
+  demoUrl      String?
+  featured     Boolean  @default(false)
+  status       String   @default("completed")
+  thumbnailUrl String?
+  displayOrder Int      @default(0)
+  published    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model SkillCategory {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  displayOrder Int      @default(0)
+  visible      Boolean  @default(true)
+  skills       Skill[]
+}
+
+model Skill {
+  id           String        @id @default(uuid())
+  name         String
+  categoryId   String
+  category     SkillCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  icon         String?
+  displayOrder Int           @default(0)
+  visible      Boolean       @default(true)
+}
+
+model Experience {
+  id             String    @id @default(uuid())
+  title          String
+  organization   String
+  location       String?
+  employmentType String    @default("internship")
+  startDate      DateTime
+  endDate        DateTime?
+  current        Boolean   @default(false)
+  description    String    @db.Text
+  responsibilities String[]
+  technologies   String[]
+  logoUrl        String?
+  websiteUrl     String?
+  displayOrder   Int       @default(0)
+  published      Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model Education {
+  id          String   @id @default(uuid())
+  institution String
+  degree      String
+  field       String
+  board       String?
+  startYear   Int
+  endYear     Int?
+  current     Boolean  @default(false)
+  grade       String?
+  location    String?
+  description String?  @db.Text
+  logoUrl     String?
+  displayOrder Int     @default(0)
+  visible     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Certification {
+  id              String    @id @default(uuid())
+  title           String
+  issuer          String
+  category        String    @default("general")
+  issueDate       DateTime?
+  credentialId    String?
+  verificationUrl String?
+  fileUrl         String?
+  description     String?   @db.Text
+  displayOrder    Int       @default(0)
+  published       Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Achievement {
+  id           String   @id @default(uuid())
+  title        String
+  event        String?
+  description  String   @db.Text
+  type         String   @default("hackathon")
+  year         Int
+  imageUrl     String?
+  link         String?
+  displayOrder Int      @default(0)
+  published    Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Resume {
+  id           String   @id @default(uuid())
+  filename     String
+  originalName String
+  fileUrl      String
+  fileSize     Int
+  description  String?
+  versionNotes String?
+  published    Boolean  @default(true)
+  uploadedAt   DateTime @default(now())
+}
+
+model ContactMessage {
+  id        String    @id @default(uuid())
+  name      String
+  email     String
+  subject   String?
+  message   String    @db.Text
+  company   String?
+  reason    String?
+  status    String    @default("new")
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+}
+
+model WebsiteSettings {
+  id              String  @id @default(uuid())
+  siteTitle       String  @default("Mayank Sahu - Portfolio")
+  siteDescription String  @default("AI/ML Developer & Software Engineer")
+  seoTitle        String?
+  seoDesc         String?
+  publicEmail     String?
+  location        String?
+  contactVisible  Boolean @default(true)
+  accentColor     String  @default("#06b6d4")
+}
