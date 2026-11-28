@@ -1,5 +1,5 @@
 // API base URL — in development, Vite proxies /api to localhost:4000
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 async function request(path, options = {}) {
   const url = `${API_BASE}${path}`;
@@ -114,8 +114,8 @@ export const resumeApi = {
   },
   publish: (id) => request(`/resume/${id}/publish`, { method: 'PUT' }),
   delete: (id) => request(`/resume/${id}`, { method: 'DELETE' }),
-  downloadUrl: '/api/resume/download',
-  viewUrl: '/api/resume/view',
+  downloadUrl: `${API_BASE}/resume/download`,
+  viewUrl: `${API_BASE}/resume/view`,
 };
 
 // Contact
